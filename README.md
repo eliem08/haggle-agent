@@ -19,6 +19,7 @@ Customers receive a release archive with the wheel and the examples. Python 3.10
 pip install haggle_agent-0.1.0-py3-none-any.whl
 haggle-agent simulate --list 1200 --target 850 --walkaway 1000 --seller-reserve 900
 haggle-agent tournament --list 1200 --target 850 --walkaway 1000
+haggle-agent start --list 1200 --target 900 --walkaway 1000 --item "used e-bike" --reason "I can pick it up today" --session haggle-session.json
 ```
 
 ## Web app and API
@@ -33,7 +34,7 @@ docker build -t haggle-agent . && docker run -p 8000:8000 -e API_KEYS=sk_... -v 
 
 Every API call needs `Authorization: Bearer <key>` once any key exists; a server on a public address refuses to start without one. Calls are rate-limited per key (60/min, `--rate`) and metered: `haggle-agent-web usage` prints calls per key for billing.
 
-Endpoints: `POST /api/simulate`, `POST /api/tournament`, plus `GET /healthz` and `GET /api/spec` (machine-readable field list).
+Endpoints: `POST /api/simulate`, `POST /api/tournament`, `POST /api/start`, `POST /api/seller`, `POST /api/status`, plus `GET /healthz` and `GET /api/spec` (machine-readable field list).
 Files are sent as `{"name": ..., "content": ...}`, folders as `{"files": [...]}` or a base64 zip.
 
 ## Deploy and sell
