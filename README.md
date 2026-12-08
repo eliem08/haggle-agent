@@ -98,6 +98,30 @@ haggle-agent simulate --list 1200 --target 850 --walkaway 1000 --seller-reserve 
 haggle-agent tournament --list 1200 --target 850 --walkaway 1000
 ```
 
+## Live assistant: negotiate a real deal
+
+```bash
+haggle-agent start --list 1200 --target 900 --walkaway 1000 --item "used e-bike" --reason "I can pick it up today"
+haggle-agent seller "Lowest I can do is $1,100, it's barely used. Paid 1,800 new"
+#   read: seller asks $1,100 (use --price if that's wrong)
+#   send this: I understand. I can come up to $800; I can pick it up today.
+haggle-agent seller "1000 final, take it or leave it"     # within your walk-away: Deal
+haggle-agent status
+```
+
+- **You stay in the conversation:** paste each seller message, send the suggested reply yourself. Nothing is
+  sent for you.
+- **Reading the price:** amounts next to words like "do", "take" or "lowest" count; amounts next to "paid",
+  "new" or "retail" are ignored. The reply always says which amount it read, and `--price` corrects it.
+- **Closing:** "deal" or "works for me" closes at your last offer. "final" or "firm" accepts if it is within your
+  walk-away price, otherwise sends a polite no that leaves your offer standing. Anything at or under your
+  target is taken at once.
+- **Honest by default:** replies quote only the reasons you give with `--reason`. The simulator's sample lines,
+  such as "a competitor quoted me lower", are never used in live mode.
+- Offers move in even steps (`linear`) rounded to amounts a person would say, never backwards and never above
+  your walk-away price.
+- **Not yet used in a real negotiation.**
+
 ## Roadmap
 
 - Channels: email (pairs with agent-telco for SMS), marketplace chat, live seller bots

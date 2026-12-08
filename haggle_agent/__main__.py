@@ -31,12 +31,31 @@ def build_parser():
             p.add_argument("--seller-reserve", type=_finite_float, required=True)
             p.add_argument("--seller-e", type=_finite_float, default=0.5)
             p.add_argument("--strategy", choices=sorted(STRATEGIES), default="boulware")
+    session = os.environ.get("HAGGLE_SESSION", "haggle-session.json")
+    p = sub.add_parser("start", help="live: open a real negotiation and get the first message to send")
+    p.add_argument("--list", type=_finite_float, required=True, dest="list_price", help="the seller's price")
+    p.add_argument("--target", type=_finite_float, required=True, help="the price you hope for")
+    p.add_argument("--walkaway", type=_finite_float, required=True, help="the most you will pay")
+    p.add_argument("--rounds", type=int, default=6)
+    p.add_argument(
+        "--strategy", choices=sorted(STRATEGIES), default="linear", help="linear: even steps (default for real people)"
+    )
+    p.add_argument("--item", default="")
+    p.add_argument("--reason", action="append", default=[], help="a true reason to quote, repeatable")
+    p.add_argument("--session", default=session)
+    p = sub.add_parser("seller", help="live: paste the seller's message, get the reply to send")
+    p.add_argument("message")
+    p.add_argument("--price", type=_finite_float, help="the seller's price, if it was read wrong")
+    p.add_argument("--session", default=session)
+    sub.add_parser("status", help="live: the negotiation so far").add_argument("--session", default=session)
     return ap
 
 
 def _run(argv=None):
     ap = build_parser()
     a = ap.parse_args(argv)
+    if a.cmd in ("start", "seller", "status"):
+        return _live(a)
     brief = Brief(a.list_price, a.target, a.walkaway, a.rounds, LEVERAGE)
     if a.cmd == "tournament":
         for r in tournament(brief):
@@ -54,6 +73,34 @@ def _run(argv=None):
         )
     else:
         print("NO DEAL - walked away at the deadline")
+    return 0
+
+
+def _live(a) -> int:
+    from . import live
+
+    if a.cmd == "start":
+        s = live.Session(
+            a.list_price, a.target, a.walkaway, a.rounds, a.strategy, a.item, [r.strip() for r in a.reason if r.strip()]
+        )
+        reply = live.start(s)
+        live.save(s, a.session)
+        print(f"send this:\n  {reply}")
+        print(f'then paste the seller\'s answer: haggle-agent seller "..."  (walk-away {live._money(a.walkaway)})')
+        return 0
+    s = live.load(a.session)
+    if a.cmd == "seller":
+        read, reply = live.seller_says(s, a.message, a.price)
+        live.save(s, a.session)
+        print(read)
+        print(f"send this:\n  {reply}")
+        if s.outcome != "open":
+            print(f"{s.outcome.upper()}" + (f" at {live._money(s.price)}" if s.price is not None else ""))
+        return 0
+    for who, price, text in s.history:
+        amount = live._money(price) if price is not None else "-"
+        print(f"{'us' if who == 'us' else 'seller':<7}{amount:>10}  {text}")
+    print(f"status: {s.outcome}" + (f" at {live._money(s.price)}" if s.price is not None else ""))
     return 0
 
 
