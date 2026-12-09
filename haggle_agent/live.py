@@ -143,6 +143,24 @@ def seller_says(s: Session, text: str, price: float | None = None) -> tuple[str,
     return read, reply
 
 
+def likely_floor(asks: list[float]) -> float | None:
+    """Where the seller's price is heading, from how fast their concessions shrink.
+
+    Sellers usually give less each round. If the drops shrink by a steady ratio r, the remaining drops add up to
+    last_drop * r / (1 - r), so the price levels out near last_ask minus that. Needs three asks (two drops); returns
+    None when the seller has not moved or the drops are not shrinking (no floor in sight yet)."""
+    asks = [a for a in asks if a is not None]
+    if len(asks) < 3:
+        return None
+    drops = [asks[i] - asks[i + 1] for i in range(len(asks) - 1)]
+    if drops[-1] <= 0:
+        return round(asks[-1], 2)  # they stopped moving: this is the floor for now
+    if drops[-2] <= 0 or drops[-1] >= drops[-2]:
+        return None
+    r = drops[-1] / drops[-2]
+    return round(asks[-1] - drops[-1] * r / (1 - r), 2)
+
+
 def load(path: str) -> Session:
     with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)

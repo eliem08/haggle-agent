@@ -121,12 +121,15 @@ haggle-agent status
   such as "a competitor quoted me lower", are never used in live mode.
 - Offers move in even steps (`linear`) rounded to amounts a person would say, never backwards and never above
   your walk-away price.
+- **Where the seller will stop:** after three asks it estimates the seller's floor from how fast their drops
+  shrink (drops of $50 then $25 point to about $25 more). It says whether that is within your walk-away price,
+  so you know whether holding out is worth it. No estimate is shown while the drops are not shrinking.
 - **Not yet used in a real negotiation.**
 
 ## Roadmap
 
 - Channels: email (pairs with agent-telco for SMS), marketplace chat, live seller bots
-- Learned seller models from past negotiations (reserve estimation)
+- Learned seller models across many negotiations (the live floor estimate uses this one only)
 - Guardrails: never misrepresent facts; every leverage claim must be verifiable
 
 ## Development

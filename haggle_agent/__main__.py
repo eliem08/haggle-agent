@@ -94,6 +94,10 @@ def _live(a) -> int:
         live.save(s, a.session)
         print(read)
         print(f"send this:\n  {reply}")
+        floor = live.likely_floor(s.asks)
+        if floor is not None and s.outcome == "open":
+            verdict = "within your walk-away" if floor <= s.walkaway else "above your walk-away: expect to walk"
+            print(f"seller's likely floor: about {live._money(floor)} ({verdict})")
         if s.outcome != "open":
             print(f"{s.outcome.upper()}" + (f" at {live._money(s.price)}" if s.price is not None else ""))
         return 0
